@@ -1,92 +1,94 @@
-# Travessia com Saltos Curtos e Longos via Programação Dinâmica (TP3 - Frog Jump)
+> 🇧🇷 **Português:** [Leia este README em Português](README.pt-BR.md)
 
-Trabalho Prático 3 desenvolvido para a disciplina de **Algoritmos I** do Departamento de Ciência da Computação da **Universidade Federal de Minas Gerais (DCC/UFMG)**.
+# Minimum Short & Long Jumps via Dynamic Programming (TP3 - Frog Jump)
 
----
-
-## 📌 Visão Geral do Projeto
-
-Um sapo deseja atravessar um rio da margem inicial na posição $1$ até a margem oposta na posição $M$, utilizando $N$ pedras dispostas em ordem crescente nas posições $S_1, S_2, \dots, S_N$. Ele pode realizar dois tipos de salto para frente:
-
-- **Salto curto:** distância máxima $X$.
-- **Salto longo:** distância máxima $Y$ ($X < Y$).
-
-Como restrição adicional, o sapo pode realizar no máximo **$K$ saltos longos consecutivos** antes de precisar executar um salto curto (ou alcançar a margem final). O programa determina o **menor número total de saltos** necessários para completar a travessia, ou imprime `-1` caso seja impossível.
+Practical Assignment 3 developed for the **Algorithms I** course at the Department of Computer Science, **Federal University of Minas Gerais (DCC/UFMG)**.
 
 ---
 
-## 🏗️ Estratégia e Decisões de Implementação
+## 📌 Project Overview
 
-A solução modela o problema com **Programação Dinâmica (PD)** otimizada por **Filas Monotônicas (*Sliding Window Minimum*)**:
+A frog wants to cross a river from the starting bank at position $1$ to the opposite bank at position $M$, using $N$ stones placed in increasing order at positions $S_1, S_2, \dots, S_N$. It can perform two types of forward jumps:
 
-1. **Formulação dos Estados (`dp[i][j]`):**
-   - O vetor de posições `p` agrupa a margem inicial (`p[0] = 1`), as $N$ pedras e a margem final (`p[n + 1] = M`).
-   - `dp[i][j]` armazena o menor número de saltos para alcançar a posição `p[i]` tendo realizado exatamente `j` saltos longos consecutivos ($0 \le j \le K$).
-   - `min_global[i]` guarda $\min_{0 \le j \le K} \text{dp}[i][j]$, o melhor custo para atingir a posição `i` independentemente do contador de saltos longos.
+- **Short jump:** maximum distance $X$.
+- **Long jump:** maximum distance $Y$ ($X < Y$).
 
-2. **Transições Otimizadas em $O(1)$ Amortizado com `std::deque`:**
-   - **Salto curto (`dp[i][0]`):** zera a contagem de saltos longos consecutivos e pode partir de qualquer posição anterior `t` tal que $p[i] - p[t] \le X$. A fila monotônica `dq_short` mantém os índices candidatos ordenados por `min_global[t]`.
-   - **Salto longo (`dp[i][j]`, $1 \le j \le K$):** incrementa o contador de saltos longos e pode partir de qualquer posição anterior `t` tal que $p[i] - p[t] \le Y$ no estado `j - 1`. Cada nível de exaustão mantém sua própria fila monotônica `dq_long[j - 1]`.
-
-3. **Eliminação da Complexidade Quadrática:**
-   - Uma PD direta exigiria $O(N^2 \cdot K)$, inviável para $N \le 10^5$. Com as filas monotônicas, cada índice entra e sai de cada deque no máximo uma vez, reduzindo o tempo para $O(N \cdot K)$.
+Additionally, the frog can perform at most **$K$ consecutive long jumps** before having to perform a short jump (or reaching the opposite bank). The program computes the **minimum total number of jumps** required to cross the river, or outputs `-1` if crossing is impossible.
 
 ---
 
-## ⏱️ Análise de Complexidade
+## 🏗️ Strategy & Implementation Decisions
 
-* **Tempo:** $O(N \cdot K)$, pois cada uma das $N + 2$ posições processa $K + 1$ estados com operações amortizadas $O(1)$ nas filas monotônicas.
-* **Espaço:** $O(N \cdot K)$, para armazenar a tabela `dp` e os deques auxiliares (para $N \le 10^5$ e $K \le 100$, consome cerca de ~40 MB, bem abaixo do limite de 256 MB).
+The solution models the problem with **Dynamic Programming (DP)** optimized via **Monotonic Queues (Sliding Window Minimum)**:
+
+1. **State Formulation (`dp[i][j]`):**
+   - The positions array `p` combines the starting bank (`p[0] = 1`), the $N$ stones, and the destination bank (`p[n + 1] = M`).
+   - `dp[i][j]` stores the minimum number of jumps to reach position `p[i]` after exactly `j` consecutive long jumps ($0 \le j \le K$).
+   - `min_global[i]` tracks $\min_{0 \le j \le K} \text{dp}[i][j]$, the best cost to reach position `i` regardless of the consecutive long-jump count.
+
+2. **Amortized $O(1)$ Transitions with `std::deque`:**
+   - **Short jump (`dp[i][0]`):** resets the consecutive long-jump counter and can originate from any earlier position `t` with $p[i] - p[t] \le X$. The monotonic deque `dq_short` maintains candidate indices ordered by `min_global[t]`.
+   - **Long jump (`dp[i][j]`, $1 \le j \le K$):** increments the consecutive long-jump counter and can originate from any earlier position `t` with $p[i] - p[t] \le Y$ in state `j - 1`. Each exhaustion level maintains its own monotonic deque `dq_long[j - 1]`.
+
+3. **Eliminating Quadratic Time:**
+   - A naive DP would take $O(N^2 \cdot K)$, which exceeds the time limit for $N \le 10^5$. With monotonic deques, each index is pushed and popped at most once per deque, reducing total runtime to $O(N \cdot K)$.
 
 ---
 
-## 🚀 Compilação e Execução
+## ⏱️ Complexity Analysis
+
+* **Time:** $O(N \cdot K)$, since each of the $N + 2$ positions updates $K + 1$ states with amortized $O(1)$ monotonic deque operations.
+* **Space:** $O(N \cdot K)$, for the `dp` table and auxiliary deques (for $N \le 10^5$ and $K \le 100$, memory usage is ~40 MB, well under the 256 MB limit).
+
+---
+
+## 🚀 Build & Run
 
 ```bash
-# Compilar com g++ (C++17)
+# Compile with g++ (C++17)
 g++ -O2 -std=c++17 tp3.cpp -o tp3
 
-# Ou via Makefile
+# Or via Makefile
 make
 
-# Executar redirecionando a entrada padrão
-./tp3 < entrada.txt
+# Run with standard input redirection
+./tp3 < input.txt
 ```
 
-### Exemplos
+### Examples
 
-**Entrada 1:**
+**Input 1:**
 ```text
 3 15 1
 4 8 11
 4 7
 ```
 
-**Saída 1:**
+**Output 1:**
 ```text
 3
 ```
 
-**Entrada 2:**
+**Input 2:**
 ```text
 2 20 2
 6 13
 5 8
 ```
 
-**Saída 2:**
+**Output 2:**
 ```text
 3
 ```
 
-**Entrada 3:**
+**Input 3:**
 ```text
 1 10 1
 3
 2 4
 ```
 
-**Saída 3:**
+**Output 3:**
 ```text
 -1
 ```
